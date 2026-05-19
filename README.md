@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ⚡ CoachFeed Frontend — Next.js Application Documentation
 
-## Getting Started
+This is the user interface and client dashboard for the **CoachFeed** platform, built using **Next.js 15, React 19, TypeScript, Vanilla CSS, and Socket.IO client**.
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## 🎨 Design System & User Experience
+
+The application is styled with a custom dark-mode aesthetic using vanilla CSS variables, glassmorphism, glowing borders, and animations:
+
+- **Interactive Feed Skeletons:** Animated loaders that shimmer while fetching the feeds.
+- **Connection Indicator:** Shows real-time connection status dynamically:
+  - 🟢 **Live:** Socket.IO connection is active and listening for live posts.
+  - ⏳ **Connecting:** Searching/trying to reconnect to the Socket.IO server.
+  - 🔴 **Offline:** Socket server is down (REST API continues to operate seamlessly).
+- **"JUST ADDED" Glow Badge:** Any feed received in real-time shows a high-end glowing green accent for 10 seconds.
+- **Redis Cache Badge:** Tells the client if the feeds came straight from the lightning-fast Redis Cache (`source: cache`) or directly from the MongoDB Database (`source: database`).
+- **Interactive category tabs:** Displays dynamic counts of available articles for each topic (Nutrition, Mindset, Workouts, Recovery, General).
+
+---
+
+## 🚀 Getting Started
+
+### 1. Requirements
+Ensure you have **Node.js** (v18+) installed.
+
+### 2. Environment Configuration
+Create a `.env.local` file in the root of the `coaching_feed_frontend` directory (one is already prepared for you):
+```ini
+NEXT_PUBLIC_API_URL=http://localhost:5000/api
+NEXT_PUBLIC_SOCKET_URL=http://localhost:5000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 3. Installation & Run
+```bash
+# Install dependencies
+npm install
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+# Run the development server
+npm run dev
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+# Build the production bundle
+npm run build
+```
+Open **`http://localhost:3000`** in your browser to view the application.
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## 📁 Key File Structure & Logic
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **`src/app/page.tsx`:** The primary feed dashboard. Uses the `useSocket` hook to subscribe to live updates. Handles category filtering and displays status counts.
+- **`src/app/admin/page.tsx`:** The administration screen containing form validation to publish new feeds. Features a socket connection status alert box and a list of recently published feeds.
+- **`src/hooks/useSocket.ts`:** A custom hook wrapping the Socket.IO client.
+  - Implements automatic event deduplication.
+  - Uses `useRef` to guarantee only one connection is made, preventing connection leaks during React StrictMode double mounts.
+  - Supports automatic backoff re-connection handling.
+- **`src/components/FeedCard.tsx`:** Renders cards with categories, timestamps, tags, and actions.
+- **`src/app/globals.css`:** Custom CSS tokens, styles, gradients, and custom animations.
+- **`src/lib/api.ts`:** A robust fetch-based client wrapper mapping backend responses to static TypeScript models.
